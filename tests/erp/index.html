@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>모의 ERP</title>
+<style>
+body{margin:0;font:13px sans-serif;display:flex;height:100vh}
+#menu{width:200px;background:#1e293b;color:#fff;padding:8px}
+#menu li{list-style:none;padding:6px;cursor:pointer}
+#menu ul{padding-left:10px}
+iframe{flex:1;border:0}
+</style></head><body>
+<div id="menu"><ul id="tree"></ul></div>
+<iframe id="work" src="about:blank"></iframe>
+<script>
+// 메뉴 순서를 매번 무작위로 바꿔 위치 기반 매크로가 통하지 않게 함
+const groups = {'영업관리':['수주등록','출고현황'],'재고관리':['입고등록','재고현황','LOT 재고현황'],'생산관리':['작업지시','생산실적']};
+const keys = Object.keys(groups).sort(()=>Math.random()-.5);
+const tree = document.getElementById('tree');
+for (const g of keys){
+  const li=document.createElement('li'); li.innerHTML='<span>'+g+'</span>';
+  const ul=document.createElement('ul'); ul.style.display='none';
+  for (const it of groups[g].sort(()=>Math.random()-.5)){
+    const c=document.createElement('li'); c.setAttribute('role','treeitem'); c.textContent=it;
+    c.onclick=e=>{e.stopPropagation(); document.getElementById('work').src = it==='재고현황' ? 'stock.html' : 'about:blank';};
+    ul.appendChild(c);
+  }
+  li.firstChild.onclick=()=>{ul.style.display = ul.style.display==='none'?'block':'none';};
+  li.appendChild(ul); tree.appendChild(li);
+}
+</script></body></html>

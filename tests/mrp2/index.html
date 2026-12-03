@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SB 종합 생산물류관리 시스템</title>
+<style>body{font:13px sans-serif;margin:0}nav button,.sub button{margin:4px;border:0;background:none;cursor:pointer}nav button.on{background:#2563eb;color:#fff}#panel{padding:10px}</style></head><body>
+<nav><button>BOM 관리</button><button>생산계획등록</button><button id="navStock">📦 재고현황</button><button>YH 출고관리</button></nav>
+<div class="sub" id="sub" style="display:none"><button>원자재 유통기한 관리</button><button>LOT 재고현황 업데이트</button><button>재고현황 업데이트</button></div>
+<div id="panel"></div>
+<script>
+document.getElementById('navStock').onclick=()=>{document.getElementById('sub').style.display='block';};
+document.querySelectorAll('#sub button').forEach(b=>b.onclick=()=>{
+ document.getElementById('panel').innerHTML='<b>'+b.textContent+'</b> <button id="read">클립보드 읽기</button> <button id="apply">재고 반영</button><br><textarea id="ta" rows="4" cols="80" placeholder="품번 → 품명"></textarea><div id="res"></div>';
+ document.getElementById('read').onclick=async()=>{const t=await navigator.clipboard.readText();document.getElementById('ta').value=t;document.getElementById('res').textContent='미리보기 '+(t.trim().split('\n').length-1)+'행 ('+b.textContent+')';};
+ document.getElementById('apply').onclick=()=>{document.getElementById('res').textContent+=' / 반영 완료';};
+});
+</script></body></html>

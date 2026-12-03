@@ -1,0 +1,58 @@
+body { min-width: 980px; }
+header { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 10px 0 0; white-space: nowrap; }
+header select { width: 320px; }
+.spacer { flex: 1; }
+main { display: grid; grid-template-columns: 1fr 360px; gap: 16px; padding: 16px 18px; align-items: start; }
+.right { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 80px); }
+.left { display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1.4fr 160px; gap: 10px; }
+.grid2 label, .fields label { display: flex; flex-direction: column; gap: 3px; color: #374151; font-size: 12px; }
+.row-actions { display: flex; gap: 6px; margin-top: 8px; }
+.row-actions select { width: auto; max-width: 420px; }
+
+table.sites { width: 100%; border-collapse: collapse; }
+table.sites th { text-align: left; font-weight: 600; font-size: 12px; color: #374151; padding: 4px; }
+table.sites td { padding: 3px 4px; }
+
+/* 단계 카드 */
+.step { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: #fff; border-left: 5px solid var(--c, #9ca3af); }
+.step.off { opacity: .55; }
+.step.cur { box-shadow: 0 0 0 2px #93c5fd; }
+.step.fail { box-shadow: 0 0 0 2px #fca5a5; }
+.step.dragging { opacity: .4; }
+.step.dropbefore { border-top: 3px solid var(--blue); }
+.step .head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: pointer; }
+.step .grip { cursor: grab; color: #9ca3af; padding: 0 2px; user-select: none; }
+.step .num { width: 22px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step .ico { width: 22px; text-align: center; }
+.step .title { font-weight: 600; white-space: nowrap; }
+.step .sum { flex: 1; color: #4b5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step .site { width: 130px; padding: 2px 4px; font-size: 12px; }
+.step .body { padding: 4px 12px 12px 44px; display: none; }
+.step.open .body { display: block; }
+.step .help { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 12px; }
+.fields .wide { grid-column: 1 / -1; }
+.fields .withpick { display: flex; gap: 4px; }
+.fields .withpick button { white-space: nowrap; padding: 3px 8px; }
+.fields label.check { flex-direction: row; align-self: end; padding-bottom: 6px; }
+.common { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.empty { padding: 20px; text-align: center; }
+
+/* 팔레트 */
+#palette { margin-top: 8px; overflow: auto; max-height: 50vh; }
+#palette .grp { font-size: 11px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+#palette .items { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#palette button { text-align: left; display: flex; gap: 6px; align-items: center; border-left: 4px solid var(--c); padding: 6px 8px; }
+.runcard { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.runbar { display: flex; gap: 6px; }
+.runbar .primary { flex: 1; padding: 8px; }
+.runcard .log { min-height: 120px; max-height: 26vh; }
+
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 8px; z-index: 20; }
+
+.rec { width: 100%; margin-bottom: 8px; padding: 8px; font-weight: 600; color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.rec.on { background: #dc2626; color: #fff; border-color: #dc2626; animation: recblink 1.2s infinite; }
+@keyframes recblink { 50% { opacity: .75; } }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹 단축어 매크로</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { padding: 12px; display: flex; flex-direction: column; gap: 10px; height: 100vh; }
+  .top { display: flex; gap: 6px; align-items: center; }
+  .top h1 { font-size: 15px; margin: 0; flex: 1; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .wf { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 8px; }
+  .wf.sel { border-color: var(--blue); box-shadow: 0 0 0 2px #bfdbfe; }
+  .wf .name { flex: 1; font-weight: 600; cursor: pointer; }
+  .wf .meta { font-weight: normal; }
+  .steps { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; max-height: 32vh; overflow: auto; }
+  .steps div { padding: 2px 4px; border-radius: 4px; }
+  .steps div.cur { background: var(--blue-soft); font-weight: 600; }
+  .steps div.off { color: #9ca3af; text-decoration: line-through; }
+  .log { flex: 1; min-height: 120px; }
+  .controls { display: flex; gap: 6px; }
+  .controls .primary { flex: 1; padding: 8px; }
+.upd { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; display: flex; gap: 6px; align-items: center; }
+  .upd span { flex: 1; }
+  .ver { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>웹 단축어 매크로 <span class="ver" id="ver"></span></h1>
+    <button id="rec" title="화면을 직접 조작하면 단계가 자동으로 만들어집니다">⏺ 새로 기록</button>
+    <button id="edit">✎ 편집</button>
+  </div>
+  <div class="upd" id="upd" hidden></div>
+  <div class="list" id="list"></div>
+  <div class="steps" id="steps"></div>
+  <div class="controls">
+    <button class="primary" id="run">▶ 실행</button>
+    <button id="stop" class="danger" disabled>■ 중지</button>
+  </div>
+  <div class="pausebox" id="pause" hidden></div>
+  <div class="log" id="log"><span class="muted">실행 기록이 여기에 표시됩니다.</span></div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

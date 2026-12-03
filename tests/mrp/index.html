@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SB MRP</title>
+<style>body{font:13px sans-serif;margin:10px} .tabs button{margin-right:4px} .tabs .on{background:#2563eb;color:#fff}</style></head><body>
+<h3>SB MRP 업데이트</h3>
+<div class="tabs"><button>일반 재고현황</button><button>LOT 재고현황</button></div>
+<p>모드: <b id="mode">-</b></p>
+<label for="ta">재고 붙여넣기</label><br><textarea id="ta" rows="5" cols="60"></textarea><br>
+<button id="pv">미리보기</button> <button id="apply">재고 반영</button>
+<div id="result"></div><table id="prev" border="1"></table>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('mode').textContent=b.textContent;});
+document.getElementById('pv').onclick=()=>{ const lines=document.getElementById('ta').value.trim().split(/\r?\n/); const head=lines[0].split('\t');
+  if(head[0]!=='품번') { document.getElementById('result').textContent='헤더 오류'; return; }
+  document.getElementById('result').textContent='미리보기 '+(lines.length-1)+'행 / 모드 '+document.getElementById('mode').textContent;
+  document.getElementById('prev').innerHTML=lines.slice(0,4).map(l=>'<tr>'+l.split('\t').map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''); };
+</script></body></html>

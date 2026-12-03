@@ -1,0 +1,96 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Amaranth 모의</title>
+<style>
+body{margin:0;font:13px sans-serif;display:flex;height:100vh;overflow:hidden}
+#mod{width:44px;background:#2d3340;color:#fff;transition:width .15s;overflow:hidden;z-index:20;position:absolute;top:0;bottom:0}
+#mod:hover{width:170px}
+#mod li{list-style:none;padding:9px 12px;white-space:nowrap;cursor:pointer}
+#mod li .lbl{display:none;margin-left:8px}
+#mod:hover li .lbl{display:inline}
+#mod ul{padding:0;margin:0}
+#main{margin-left:44px;flex:1;display:flex;flex-direction:column}
+#tabs{background:#eef;padding:4px}#tabs span{border:1px solid #99a;margin-right:4px;padding:2px 8px;cursor:pointer}
+#hdr{background:#1e88e5;color:#fff;padding:8px;font-weight:bold}
+#body{flex:1;display:flex}
+#lnb{width:190px;border-right:1px solid #ccc;overflow:auto;height:calc(100vh - 70px)}
+.grp .title{padding:6px;border-bottom:1px solid #eee;cursor:pointer;font-weight:bold}
+.grp ul{margin:0;padding:0 0 0 14px}.grp li{list-style:none;padding:3px;cursor:pointer;color:#333}
+#work{flex:1;padding:8px;position:relative}
+.cond{border:1px solid #ccc;padding:8px;display:grid;grid-template-columns:repeat(4,auto);gap:6px;width:900px}
+.btnHelp{width:18px;height:18px;border:1px solid #999;display:inline-block;cursor:pointer;vertical-align:middle}
+.OBTConditionPanel_searchButton{width:26px;height:24px;border:1px solid #999;background:#fff;cursor:pointer}
+.rg-header table,.rg-body table{border-collapse:collapse;table-layout:fixed;width:760px}
+.rg-header td,.rg-body td{border:1px solid #ddd;width:150px;height:20px;padding:2px;overflow:hidden;white-space:nowrap}
+.rg-header td{background:#f0f0f0;text-align:center}
+.rg-body{height:300px;overflow-y:auto;width:780px}
+#ctx{position:fixed;background:#fff;border:1px solid #aaa;display:none;z-index:50}#ctx div{padding:4px 16px;cursor:pointer}#ctx div:hover{background:#def}
+#pop{position:fixed;left:300px;top:120px;width:380px;background:#fff;border:1px solid #333;display:none;z-index:40;padding:10px}
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:30}
+#toast{position:fixed;bottom:10px;left:300px;background:#2e7d32;color:#fff;padding:6px 12px;display:none}
+.chk{width:14px;height:14px;border:1px solid #888;display:inline-block}.chk.checked{background:#1e88e5}
+</style></head><body>
+<div id="mod"><ul id="modlist"></ul></div>
+<div id="main">
+  <div id="tabs"><span data-t="프로세스갤러리">프로세스갤러리</span><span data-t="현재고현황" id="tabStock">현재고현황</span><span>현재고현황(LOT)</span></div>
+  <div id="hdr"></div>
+  <div id="body"><div id="lnb"></div><div id="work"></div></div>
+</div>
+<div id="ctx"><div>고급기능</div><div>파일</div><div>엑셀변환하기</div><div>컬럼표시</div><div>찾기</div><div>클립보드에 복사</div><div>계산기</div><div>정렬해제</div></div>
+<div id="dim"></div>
+<div id="pop"><b>장소도움</b><table id="poptb"></table><button id="popOk">확인</button> <button id="popCancel">취소</button></div>
+<div id="toast">클립보드로 복사되었습니다.</div>
+<div id="log" style="position:fixed;right:4px;bottom:4px;font-size:11px"></div>
+<script>
+const MODS=['임직원업무관리','전자결재','메일','일정','자원','게시판','업무관리','영업관리','구매/자재관리','생산관리','원가관리'];
+const MENUS={'구매/자재관리':{'프로세스갤러리':['프로세스갤러리'],'주계획/MRP':['MRP'],'발주관리':['발주등록'],'입고관리':['입고등록','입고현황','입고집계','입고대비미감현황','입고실적집계표','년도별입고비교분석표','매입순위표(입고기준)','시리얼입고현황'],'지급관리':['지급등록','지급등록(외화)','지급현황','지급현황(외화)'],'채무관리':['채무현황'],
+ '자재관리':['자재청구등록','생산출고등록','외주출고등록','생산입고등록','외주입고등록','자재이동요청등록','재고이동등록','사업장이동등록','재고조정등록','재고실사등록','SET품 수불조정등록',{'자재관리현황':['자재청구현황','생산입고대비출고현황','생산출고현황','외주출고현황','생산입고현황','외주입고현황','자재이동요청현황','재고이동현황','재고이동분류별현황','사업장이동현황','재고조정현황']}],'재고분석':['현재고현황','현재고현황(단위별)','기간별재고현황','현재고현황(LOT)'],'재고평가':['재고평가']},
+ '전자결재':{'결재함':['미결함','기결함'],'문서함':['전체문서']}};
+let module='전자결재';
+const modlist=document.getElementById('modlist');
+for(const m of MODS){const li=document.createElement('li');li.innerHTML='<span class="ico">▣</span><span class="lbl">'+m+'</span>';li.onclick=()=>{module=m;renderLnb();};modlist.appendChild(li);}
+function renderLnb(){document.getElementById('hdr').textContent=module;const l=document.getElementById('lnb');l.innerHTML='';
+ for(const [g,items] of Object.entries(MENUS[module]||{})){const d=document.createElement('div');d.className='grp';d.innerHTML='<div class="title">'+g+'</div>';
+  const ul=document.createElement('ul');ul.style.display='none';
+  for(const it of items){ if(typeof it==='string'){const li=document.createElement('li');li.textContent=it;li.onclick=()=>open(it);ul.appendChild(li);}
+   else { const [nm,subs]=Object.entries(it)[0]; const li=document.createElement('li'); li.innerHTML='<span class="node">⊞ <span>'+nm+'</span></span>'; const sub=document.createElement('ul'); sub.style.display='none';
+     for(const x of subs){const l2=document.createElement('li');l2.textContent=x;l2.onclick=e=>{e.stopPropagation();open(x);};sub.appendChild(l2);}
+     li.firstChild.onclick=e=>{e.stopPropagation();sub.style.display=sub.style.display==='none'?'block':'none';}; li.appendChild(sub); ul.appendChild(li);} }
+  d.firstChild.onclick=()=>{ul.style.display=ul.style.display==='none'?'block':'none';}; // 다시 누르면 접힘
+  d.appendChild(ul);l.appendChild(d);} }
+renderLnb();
+document.getElementById('tabStock').onclick=()=>{document.getElementById('log').textContent='탭만 눌림';};
+// 화면
+const places=[['4007','중앙물류센터(MAIN)'],['6010','제1공장'],['6009','제1공장(원재료)'],['4002','본사창고_01'],['4107','중앙물류센터(출고보류)']];
+let chosen=new Set(['4007']);
+function open(name){ if(name!=='현재고현황'){document.getElementById('work').innerHTML='<h3 id="opened">'+name+'</h3>';return;}
+ document.getElementById('work').innerHTML=`<h3>현재고현황</h3><div class="cond">
+ <span>창고 <input placeholder="창고도움"></span><span>품번 <input placeholder="품목코드도움"></span>
+ <span>장소 <input id="placeTxt" readonly style="width:200px"> <span class="btnHelp" id="placeBtn"></span></span>
+ <span>재고수량유무 <select id="qty"><option>전체</option><option>0. 부</option><option selected>1. 유</option></select> <button class="OBTConditionPanel_searchButton" id="search"><span class="sicon">⌕</span></button></span></div>
+ <div class="grid"><div class="rg-header"><table><tr><td>창고</td><td>장소</td><td>품번</td><td>품명</td><td>기초재고</td></tr></table></div>
+ <div class="rg-body" id="rgb"><div id="empty">데이터가 존재하지 않습니다</div><table><tbody id="tb"></tbody></table></div></div>`;
+ document.getElementById('work').querySelector('.sicon').textContent='';
+ showPlace(); document.getElementById('placeBtn').onclick=openPop; document.getElementById('search').onclick=search; }
+function showPlace(){const a=[...chosen];document.getElementById('placeTxt').value=a.length?a[0]+(a.length>1?' 외 '+(a.length-1)+'건':''):'';}
+function openPop(){const tb=document.getElementById('poptb');tb.innerHTML='<tr><td></td><td>장소코드</td><td>장소명</td></tr>'+places.map(p=>`<tr><td><span class="chk ${chosen.has(p[0])?'checked':''}" data-c="${p[0]}"></span></td><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('');
+ tb.querySelectorAll('.chk').forEach(c=>c.onclick=()=>c.classList.toggle('checked'));
+ document.getElementById('pop').style.display='block';document.getElementById('dim').style.display='block';}
+document.getElementById('popOk').onclick=()=>{chosen=new Set([...document.querySelectorAll('#poptb .chk.checked')].map(c=>c.dataset.c));showPlace();closePop();};
+document.getElementById('popCancel').onclick=closePop;
+function closePop(){document.getElementById('pop').style.display='none';document.getElementById('dim').style.display='none';}
+// 데이터 + 가상 스크롤 (보이는 행만 그림)
+let data=[];
+function search(){const tb=document.getElementById('tb');tb.innerHTML='';document.getElementById('empty').textContent='조회중';
+ setTimeout(()=>{data=[];let i=0;for(const c of chosen)for(let k=1;k<=Math.ceil(97/chosen.size);k++){i++;if(i>97)break;const p=places.find(x=>x[0]===c);data.push([p[1].slice(0,4)+'공장',c,'P'+String(1000+i),'품목'+i,String(i*3)]);}
+  document.getElementById('empty').textContent='';render();},600);}
+function render(){const tb=document.getElementById('tb');const b=document.getElementById('rgb');const start=Math.floor(b.scrollTop/25);
+ tb.innerHTML='';tb.style.transform='translateY('+start*25+'px)';
+ for(const r of data.slice(start,start+15)){const tr=document.createElement('tr');tr.innerHTML=r.map(v=>'<td>'+v+'</td>').join('');tb.appendChild(tr);}
+ document.getElementById('empty').style.height=(data.length*25)+'px';document.getElementById('empty').style.position='absolute';}
+document.addEventListener('scroll',e=>{if(e.target.id==='rgb')render();},true);
+const ctx=document.getElementById('ctx');
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('#tb'))return;e.preventDefault();ctx.style.left=e.clientX+'px';ctx.style.top=e.clientY+'px';ctx.style.display='block';});
+document.addEventListener('mousedown',e=>{if(!ctx.contains(e.target))ctx.style.display='none';});
+ctx.onclick=async e=>{ctx.style.display='none';if(e.target.textContent!=='클립보드에 복사')return;
+ const tsv=['창고\t장소\t품번\t품명\t기초재고',...data.map(r=>r.join('\t'))].join('\n');
+ await navigator.clipboard.writeText(tsv);const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1500);};
+</script></body></html>

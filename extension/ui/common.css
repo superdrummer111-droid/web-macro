@@ -1,0 +1,35 @@
+:root {
+  --bg: #f3f4f6; --card: #fff; --line: #e5e7eb; --text: #111827; --muted: #6b7280;
+  --blue: #2563eb; --blue-soft: #eff6ff; --red: #dc2626; --green: #16a34a; --orange: #ea580c;
+  font: 13px/1.45 "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; color: var(--text); }
+button:hover { background: #f9fafb; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button.primary:hover { background: #1d4ed8; }
+button.danger { color: var(--red); }
+button.icon { padding: 3px 7px; border-color: transparent; background: transparent; }
+button.icon:hover { background: #e5e7eb; }
+button:disabled { opacity: .45; cursor: default; }
+input[type=text], input[type=number], input[type=url], select, textarea {
+  font: inherit; border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 8px; width: 100%; background: #fff; color: var(--text);
+}
+textarea { min-height: 56px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--blue); }
+label.check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+h2 { font-size: 14px; margin: 0 0 10px; }
+
+/* 실행 기록 */
+.log { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 8px 10px; font: 12px/1.55 Consolas, "Malgun Gothic", monospace; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+.log .run { color: #93c5fd; }
+.log .ok { color: #86efac; }
+.log .error { color: #fca5a5; font-weight: bold; }
+.log .warn, .log .pause { color: #fcd34d; }
+.log .done { color: #4ade80; font-weight: bold; }
+.log .skip { color: #94a3b8; }
+.pausebox { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px; white-space: pre-line; }
+.pausebox .actions { margin-top: 8px; display: flex; gap: 6px; }

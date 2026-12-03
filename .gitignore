@@ -1,0 +1,6 @@
+node_modules/
+installer/build/
+installer/payload/
+tests/*.png
+*.log
+.DS_Store

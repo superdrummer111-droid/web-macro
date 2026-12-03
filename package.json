@@ -1,0 +1,14 @@
+{
+  "name": "web-macro",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Chrome extension: name-based web shortcut macros (see extension/manifest.json for the real version)",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "build:installer": "sh installer/build.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  },
+  "engines": { "node": ">=18" }
+}
