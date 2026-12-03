@@ -46,13 +46,15 @@ const EXT = path.resolve(__dirname, '../extension');
 
   await ed.bringToFront();
   await (await (await ed.$$('.step'))[1].$('label:has-text("보이는 이름") button')).click();
-  await ed.waitForTimeout(1500);
+  // 고르기 오버레이가 표 프레임에 붙을 때까지 기다림 (고정 대기만 하면 부하가 있을 때 가끔 실패)
+  await fr.waitForFunction(() => !!window.__wbmPicker, null, { timeout: 15000 }).catch(() => {});
+  await fr.locator('td:text("A-1003")').scrollIntoViewIfNeeded({ timeout: 15000 });
   console.log('toast:', await ed.textContent('#toast'), 'picker in frame:', await fr.evaluate(() => !!window.__wbmPicker), await erp.evaluate(() => document.body.innerText.slice(0,80)));
   await fr.click('td:text("A-1003")');
   await ed.waitForTimeout(1000);
   console.log('picked name =', await (await (await ed.$$('.step'))[1].$('label:has-text("보이는 이름") input')).inputValue());
   await (await (await ed.$$('.step'))[5].$('label:has-text("시작 열 제목") button')).click();
-  await ed.waitForTimeout(1500);
+  await fr.waitForFunction(() => !!window.__wbmPicker, null, { timeout: 15000 }).catch(() => {});
   await fr.click('td:text("L2026007")');
   await ed.waitForTimeout(1000);
   const c5 = (await ed.$$('.step'))[5];
