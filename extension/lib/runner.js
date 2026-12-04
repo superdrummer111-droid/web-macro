@@ -54,6 +54,56 @@ export function interpolate(text, vars) {
   return String(text ?? '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
 }
 
+// 날짜 변수: {{오늘}} = 20261204 처럼 YYYYMMDD (로컬 날짜)
+export function dateVars(now = new Date()) {
+  const f = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  const ago = n => f(new Date(y, m, d - n));
+  return {
+    오늘: f(now), 어제: ago(1), '7일전': ago(7), '30일전': ago(30),
+    이번달1일: f(new Date(y, m, 1)), 지난달1일: f(new Date(y, m - 1, 1)), 지난달말일: f(new Date(y, m, 0)), 올해1월1일: f(new Date(y, 0, 1)),
+  };
+}
+
+// 탭 안에서 실행: 로그인 쿠키로 위하고 서명을 붙여 API 호출 (아마란스10 웹 코드와 같은 규칙)
+//   wehago-sign = Base64(HMAC-SHA256(토큰 + transaction-id + timestamp + 경로, 서명키))
+async function tabApiCall({ path, method, body, headers, auth, tokenCookie, keyCookie }) {
+  try {
+    const ck = {};
+    for (const c of document.cookie.split(/;\s*/)) { const i = c.indexOf('='); if (i > 0) ck[c.slice(0, i)] = c.slice(i + 1); }
+    const url = new URL(path, location.origin);
+    const h = { 'content-type': 'application/json', ...headers };
+    if (auth === 'wehago') {
+      const tok = decodeURIComponent(ck[tokenCookie] || ''), key = decodeURIComponent(ck[keyCookie] || '');
+      if (!tok || !key) return { error: `로그인 쿠키(${tokenCookie}, ${keyCookie})가 없습니다. 이 탭에서 로그인되어 있는지 확인하세요.` };
+      const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+      const tid = hex(16), ts = String(Math.floor(Date.now() / 1000));
+      const enc = new TextEncoder();
+      const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(tok + tid + ts + url.pathname)));
+      Object.assign(h, { authorization: 'Bearer ' + tok, 'transaction-id': tid, timestamp: ts, 'wehago-sign': btoa(String.fromCharCode(...sig)) });
+    }
+    const r = await fetch(url.href, { method, headers: h, body: method === 'GET' ? undefined : body, credentials: 'include' });
+    return { status: r.status, text: await r.text() };
+  } catch (e) { return { error: String(e && e.message || e) }; }
+}
+
+function rowsIn(js, key) {
+  if (key) { let x = js; for (const k of key.split('.')) x = x == null ? x : x[k]; return Array.isArray(x) ? x : []; }
+  let best = [];
+  (function w(x) {
+    if (Array.isArray(x)) { if (x.length > best.length && x[0] && typeof x[0] === 'object' && !Array.isArray(x[0])) best = x; x.slice(0, 3).forEach(w); }
+    else if (x && typeof x === 'object') Object.values(x).forEach(w);
+  })(js);
+  return best;
+}
+export function rowsToTsv(rows) {
+  if (!rows.length) return '';
+  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const cell = v => (v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)).replace(/[\t\r\n]+/g, ' ');
+  return [cols.join('\t'), ...rows.map(r => cols.map(c => cell(r[c])).join('\t'))].join('\n');
+}
+
 export class Runner {
   constructor(workflow, { onLog = () => {}, onState = () => {}, onPause = null } = {}) {
     this.wf = workflow;
@@ -61,7 +111,7 @@ export class Runner {
     this.tabs = {};          // siteId → tabId
     this.attached = new Set();
     this.stopped = false;
-    this.vars = {};
+    this.vars = dateVars();
     this.resumeFn = null;
   }
 
@@ -90,7 +140,7 @@ export class Runner {
   // ---------- 실행 ----------
   async run({ only = null } = {}) {
     const steps = this.wf.steps;
-    this.vars = { today: new Date().toISOString().slice(0, 10) };
+    this.vars = { ...dateVars(), today: new Date().toISOString().slice(0, 10) };
     this.log('info', `▶ '${this.wf.name}' 실행 시작 (${this.trusted ? '실제 입력' : '합성 이벤트'} 모드)`);
     let failed = false;
     try {
@@ -448,6 +498,31 @@ export class Runner {
           else this.log('warn', '합성 이벤트 모드에서는 실제 Ctrl+V가 동작하지 않을 수 있어 붙여넣기 이벤트로 대신 보냈습니다.', i);
         }
         return `${value.split(/\r?\n/).filter(Boolean).length}줄`;
+      }
+      case 'apiCall': {
+        const path = V(step.path).trim();
+        if (!path) throw new Error('API 주소가 비어 있습니다.');
+        const method = step.method || 'POST';
+        let body = method === 'GET' ? '' : V(step.body || '{}');
+        if (method !== 'GET') { try { body = JSON.stringify(JSON.parse(body)); } catch { throw new Error('요청 본문이 올바른 JSON이 아닙니다.'); } }
+        if (/\{\{.+?\}\}/.test(path + body)) throw new Error(`채워지지 않은 변수: ${(path + body).match(/\{\{.+?\}\}/)[0]}`);
+        let headers = {};
+        try { headers = JSON.parse(V(step.headers || '{}') || '{}'); } catch { throw new Error('추가 헤더가 올바른 JSON이 아닙니다.'); }
+        const [res] = await chrome.scripting.executeScript({ target: { tabId, frameIds: [0] }, func: tabApiCall,
+          args: [{ path, method, body, headers, auth: step.auth || 'wehago', tokenCookie: step.tokenCookie || 'oAuthToken', keyCookie: step.keyCookie || 'signKey' }] });
+        const r = res && res.result;
+        if (!r) throw new Error('사이트 탭에서 API를 호출하지 못했습니다.');
+        if (r.error) throw new Error(r.error);
+        if (r.status === 401) throw new Error('인증 실패(401): 로그인이 만료됐거나 서명이 맞지 않습니다. 사이트에 다시 로그인하세요.');
+        if (r.status !== 200) throw new Error(`API 오류 HTTP ${r.status}: ${r.text.slice(0, 150)}`);
+        let js; try { js = JSON.parse(r.text); } catch { throw new Error('응답이 JSON이 아닙니다: ' + r.text.slice(0, 100)); }
+        if (js && js.resultCode !== undefined && js.resultCode !== 0) throw new Error(`API 결과 오류(${js.resultCode}): ${js.resultMsg || ''}`);
+        const rows = rowsIn(js, V(step.rowsKey || '').trim());
+        const name = step.saveAs || '데이터';
+        const tsv = rowsToTsv(rows);
+        this.vars[name] = tsv; this.vars[name + '_json'] = JSON.stringify(rows); this.vars[name + '_행수'] = rows.length;
+        if (step.copy && tsv) await writeClipboard(tsv);
+        return `${rows.length}행 → {{${name}}}${step.copy && tsv ? ' (클립보드에 복사함)' : ''}`;
       }
       default: throw new Error('지원하지 않는 단계: ' + step.type);
     }

@@ -20,6 +20,8 @@ const TESTS = [
     expect: ['✔ 모든 단계를 마쳤습니다', 'picked name = A-1003', 'picked cell = LOT 7', 'errors: []'] },
   { name: 'ama-flow (아마란스형 화면: 아이콘바·체크 팝업·가상 그리드·우클릭 메뉴)', args: ['run-test3.js'],
     expect: ['✔ 모든 단계를 마쳤습니다', 'ERP 장소: 4007 외 2건', '반영 완료'] },
+  { name: 'api-call (API로 데이터 받기: 위하고 서명·날짜 변수·401)', args: ['run-test5.js'],
+    expect: ['=== 1) — 20행 → {{자료}}', '=== 2) 2. API POST /data/list → {{자료}} — 40행 → {{자료}} 완료', '=== 3) 실패: 인증 실패(401)'] },
   { name: 'ama-record (기록 모드 → 재생, 메뉴 경로 고르기 + 스크롤)', args: ['run-test4.js'],
     expect: ['메뉴: 재고분석 > 현재고현황', '✔ 모든 단계를 마쳤습니다', '장소: 4007 외 2건',
       '고른 경로: 구매/자재관리 > 자재관리 > 자재관리현황 > 재고조정현황', 'errors: []'] },
@@ -29,13 +31,14 @@ const up = port => new Promise(res => http.get(`http://localhost:${port}/`, r =>
 
 async function startSites() {
   const procs = [];
+  if (!(await up(8005))) { const srv = require('./api/server.js').start(8005); procs.push({ kill: () => srv.close() }); }
   for (const [port, dir] of Object.entries(SITES)) {
     if (await up(port)) continue; // 이미 떠 있으면 재사용
     const py = process.platform === 'win32' ? 'python' : 'python3';
     procs.push(spawn(py, ['-m', 'http.server', port, '--bind', '127.0.0.1'], { cwd: path.join(T, dir), stdio: 'ignore' }));
   }
   for (let i = 0; i < 50; i++) {
-    const ok = await Promise.all(Object.keys(SITES).map(up));
+    const ok = await Promise.all([...Object.keys(SITES), 8005].map(up));
     if (ok.every(Boolean)) return procs;
     await new Promise(r => setTimeout(r, 200));
   }

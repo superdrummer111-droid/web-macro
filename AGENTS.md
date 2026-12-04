@@ -43,6 +43,7 @@ installer/*.nsi       ← NSIS: setup.nsi (installer), updater.nsi (silent wrapp
 tests/                ← Playwright E2E tests against local mock sites
   erp/ mrp/           ← simple mock ERP (virtual grid, context menu) + MRP   (ports 8001/8002)
   ama/ mrp2/          ← Amaranth-style ERP mock (icon bar, nested LNB tree, check popup) + MRP (8003/8004)
+  api/server.js       ← WEHAGO-style signed API mock (8005): sets login cookies, verifies wehago-sign, returns rows
   run-all.js          ← starts mock servers and runs every test with output assertions
 ```
 
@@ -51,7 +52,7 @@ Requirements: Node 18+, Python 3 (for `http.server`), Playwright with Chromium.
 ```bash
 npm install
 npx playwright install chromium   # skip if a Chromium for this Playwright is already present
-npm test                          # = node tests/run-all.js  → "5/5 통과", exit 0
+npm test                          # = node tests/run-all.js  → "6/6 통과", exit 0
 node tests/run-all.js ama         # only tests whose name/args contain "ama"
 VERBOSE=1 npm test                # print full logs for passing tests too
 ```
@@ -62,6 +63,17 @@ VERBOSE=1 npm test                # print full logs for passing tests too
 - A single test can be run directly while the mock servers are up:
   `cd tests && node run-test3.js` (start servers with `node tests/run-all.js` once, or `python3 -m http.server 8003` in `tests/ama`).
 - Tests write screenshots (`tests/*.png`) — ignored by git, useful for debugging.
+
+## apiCall step (direct data API)
+- `Runner` case `apiCall` runs `tabApiCall()` inside the site tab (frame 0, isolated world) via
+  `chrome.scripting.executeScript({ func })`: same-origin fetch with the page's login cookies.
+- `auth: 'wehago'` (Amaranth10/WEHAGO): token = cookie `oAuthToken` **URL-decoded**, key = cookie `signKey`;
+  headers `authorization: Bearer <token>`, `transaction-id` (32 hex), `timestamp` (unix s),
+  `wehago-sign = base64(HMAC-SHA256(token + tid + timestamp + url.pathname, key))`.
+  Forgetting to URL-decode the cookie gives HTTP 500 (not 401) on the real server.
+- Rows = `rowsKey` path or the largest array of objects; saved as TSV in `{{saveAs}}`, plus `_행수`, `_json`.
+- Date variables come from `dateVars()` in runner.js (local date, YYYYMMDD).
+- Never commit real company endpoints/bodies; users keep their own workflow JSON (export/import).
 
 ## Debugging tips
 - Runner log lines (`[panel] …` in test output) show each step and *why* a locate failed

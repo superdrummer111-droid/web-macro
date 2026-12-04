@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "웹 단축어 매크로",
   "short_name": "웹 단축어",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "등록한 사이트를 열고, 화면 요소를 위치가 아닌 '이름'으로 찾아 클릭·표 선택·키 입력·복사·붙여넣기를 단계별로 실행합니다.",
   "minimum_chrome_version": "116",
   "permissions": [

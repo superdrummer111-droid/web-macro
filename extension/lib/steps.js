@@ -37,7 +37,7 @@ export const STEP_GROUPS = [
   { id: 'click', label: '클릭' },
   { id: 'table', label: '표' },
   { id: 'keyboard', label: '키보드·입력' },
-  { id: 'data', label: '복사·붙여넣기' },
+  { id: 'data', label: '데이터·복사·붙여넣기' },
   { id: 'flow', label: '흐름' },
 ];
 
@@ -183,6 +183,26 @@ export const STEP_TYPES = {
     summary: s => `입력: [${s.field}] ← ${s.value}`,
   },
 
+  apiCall: {
+    group: 'data', icon: '🛰️', label: 'API로 데이터 받기',
+    help: '로그인된 사이트 탭 안에서 데이터 API를 직접 불러 표 데이터를 변수에 저장합니다(화면 클릭 없음, 1~2초). '
+      + '아마란스10/위하고는 "위하고 서명"을 고르면 로그인 쿠키로 서명을 자동으로 붙입니다. '
+      + '주소·본문은 브라우저 F12 → Network에서 조회 요청을 보고 옮겨 적습니다. 날짜는 {{오늘}}, {{이번달1일}}, {{지난달1일}}, {{30일전}} 등을 쓸 수 있습니다.',
+    defaults: { path: '', method: 'POST', body: '{}', headers: '{}', auth: 'wehago', tokenCookie: 'oAuthToken', keyCookie: 'signKey', rowsKey: '', saveAs: '데이터', copy: true },
+    fields: [
+      { key: 'path', label: 'API 주소(경로)', kind: 'text', placeholder: '/module/screen/api', wide: true },
+      { key: 'method', label: '방식', kind: 'select', options: [['POST', 'POST'], ['GET', 'GET']] },
+      { key: 'auth', label: '인증', kind: 'select', options: [['wehago', '위하고 서명(아마란스10)'], ['cookie', '로그인 쿠키만(일반 사이트)']] },
+      { key: 'body', label: '요청 본문(JSON, 변수 사용 가능)', kind: 'textarea', placeholder: '{"dtFr":"{{이번달1일}}","dtTo":"{{오늘}}"}', showIf: s => s.method !== 'GET' },
+      { key: 'headers', label: '추가 헤더(JSON, 선택)', kind: 'text', placeholder: '{"menu-code":"ABC0010"}' },
+      { key: 'tokenCookie', label: '토큰 쿠키 이름', kind: 'text', showIf: s => s.auth === 'wehago' },
+      { key: 'keyCookie', label: '서명키 쿠키 이름', kind: 'text', showIf: s => s.auth === 'wehago' },
+      { key: 'rowsKey', label: '행 목록 위치(비우면 자동: 가장 큰 목록)', kind: 'text', placeholder: '예: resultData' },
+      { key: 'saveAs', label: '저장할 변수 이름', kind: 'text' },
+      { key: 'copy', label: '결과를 클립보드에도 복사(엑셀·대시보드에 Ctrl+V)', kind: 'checkbox' },
+    ],
+    summary: s => `API ${s.method} ${short(s.path)} → {{${s.saveAs}}}`,
+  },
   readClipboard: {
     group: 'data', icon: '📥', label: '클립보드 읽기',
     help: '클립보드 내용을 변수에 저장합니다. ERP의 [클립보드로 복사] 메뉴나 Ctrl+C 다음에 사용합니다.',
